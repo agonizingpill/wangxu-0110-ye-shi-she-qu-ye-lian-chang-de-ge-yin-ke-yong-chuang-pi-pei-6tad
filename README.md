@@ -12,7 +12,13 @@
     python3 -m app call active-contract --role viewer --body '{}'
     python3 -m app call search --role viewer --body '{"day":"2026-12-18","starts":1140,"ends":1280,"group_size":6,"minimum_duration":45,"district":"South"}'
 
-演示在临时数据库依次获取可预约结果、确认一项预留，并尝试为同一窗口重复占位。正式运行时在数据目录使用 SQLite WAL。查看 [服务命令](docs/http.md)、[隔音测次](docs/acoustics.md) 和 [预约流程](docs/rehearsal-window.md)。
+演示在临时数据库依次获取可预约结果、确认一项预留，并尝试为同一窗口重复占位。正式运行时在数据目录使用 SQLite WAL。查看 [服务命令](docs/http.md)、[隔音测次](docs/acoustics.md)、[预约流程](docs/rehearsal-window.md) 和 [规则换版与预留续留](docs/contract-switch.md)。
+
+隔音规则换版时，管理员用 `switch-contract` 原子地激活草稿契约并批量重排所有 `held` 预留：每单按原搜索参数重跑，名额取原搜索当时返回的窗口数，用新规评估旧契约绑定的测次；重排只腾出本单窗口，其他占位按换版前计算。原窗口仍入选则续留（新快照 + 新纪元绑定，随后可按新规确认），否则释放。切换失败整体回滚，仍按旧规搜索和确认；`switch-report` 可查每批续留与释放的单号。
+
+    python3 -m app call new-contract --role admin --body '{"name":"FC-NEW","layout":"spectral","max_age_days":21,"minimum_loss":31,"permits_basic":false}'
+    python3 -m app call switch-contract --role admin --body '{"contract":"FC-NEW","previous":"FC-BASE","reference":"SW-001"}'
+    python3 -m app call switch-report --role viewer --body '{"reference":"SW-001"}'
 
 ## Docker
 

@@ -1,5 +1,5 @@
 """Map rehearsal operations to their service roles."""
-from domain import contracts, measurements, reservations, rooms, suggestions
+from domain import contracts, measurements, reservations, rooms, suggestions, switch
 
 ALL = ("admin","operator","viewer")
 EDIT = ("admin","operator")
@@ -29,10 +29,30 @@ OPERATIONS = {
     "commitment": (reservations.inspect, ALL),
     "day-book": (reservations.day_book, ALL),
     "unconfirmed": (reservations.unconfirmed, EDIT),
+    # Acoustic rule 换版: activate the draft and migrate the held batch atomically.
+    "switch-contract": (switch.switch_version, ADMIN),
+    "switch": (switch.switch_version, ADMIN),
+    "contract-switch": (switch.switch_version, ADMIN),
+    "switch-version": (switch.switch_version, ADMIN),
+    "version-switch": (switch.switch_version, ADMIN),
+    "switch-rules": (switch.switch_version, ADMIN),
+    "rule-switch": (switch.switch_version, ADMIN),
+    "upgrade-contract": (switch.switch_version, ADMIN),
+    "switch-report": (switch.report, ALL),
+    "switch-result": (switch.report, ALL),
+    "switch-history": (switch.report, ALL),
+    "switch-status": (switch.report, ALL),
+    "switch-records": (switch.report, ALL),
+    "switch-list": (switch.report, ALL),
+    "switch-batch": (switch.report, ALL),
+    "retention-report": (switch.report, ALL),
+    "retention": (switch.report, ALL),
 }
 
 NO_REPLAY = {"search", "calendar", "active-contract", "search-receipt", "commitment", "day-book",
-             "review-queue", "unconfirmed", "readings", "verification-report"}
+             "review-queue", "unconfirmed", "readings", "verification-report",
+             "switch-report", "switch-result", "switch-history", "switch-status",
+             "switch-records", "switch-list", "switch-batch", "retention-report", "retention"}
 
 
 def worker_once(conn):
